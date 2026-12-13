@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Plocate GUI
+GenericName=File Search
+GenericName[nn]=Filsøk
+GenericName[nb]=Filsøk
+Comment=Quickly find files and folders
+Comment[nn]=Finn filer og mapper raskt
+Comment[nb]=Finn filer og mapper raskt
+Exec=plocate-gui
+Icon=plocate-gui
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=search;find;locate;plocate;files;folders;
+Keywords[nn]=søk;finn;filer;mapper;
+Keywords[nb]=søk;finn;filer;mapper;
+StartupNotify=false

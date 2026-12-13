@@ -1,0 +1,21 @@
+[package]
+name = "plocate-gui"
+version = "0.3.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "A graphical frontend for plocate"
+publish = false
+
+[[bin]]
+name = "plocate-gui"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+slint = "1.9"
+
+[build-dependencies]
+slint-build = "1.9"
+
+[profile.release]
+opt-level = 3

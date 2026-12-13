@@ -1,0 +1,207 @@
+import { Theme } from "theme.slint";
+export { Theme } from "theme.slint";
+import { ScrollView, LineEdit, ComboBox, CheckBox } from "std-widgets.slint";
+component Label inherits Text { color: Theme.foreground; font-size: 14px; vertical-alignment: center; }
+component Muted inherits Label { color: Theme.muted; font-size: 12px; }
+component Action inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    in property <bool> navigation: false;
+    in property <bool> enabled: true;
+    in property <bool> primary: false;
+    in property <bool> quiet: false;
+    callback clicked;
+    height: 36px;
+    min-width: 80px;
+    background: !root.enabled ? transparent : root.primary ? Theme.accent : root.selected ? Theme.active : touch.has-hover ? Theme.active : root.navigation || root.quiet ? transparent : Theme.surface;
+    border-color: Theme.border;
+    border-width: !root.enabled || root.primary || root.quiet || root.navigation ? 0px : 1px;
+    border-radius: 6px;
+    Label {
+        text: root.label;
+        horizontal-alignment: root.navigation ? left : center;
+        x: root.navigation ? 12px : 0px;
+        width: parent.width - self.x;
+        color: !root.enabled ? Theme.muted : root.primary ? Theme.background : root.selected ? Theme.accent : root.quiet && !touch.has-hover ? Theme.muted : Theme.foreground;
+        opacity: root.enabled ? 1.0 : 0.55;
+    }
+    touch := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+component Segment inherits Rectangle {
+    in property <[string]> labels;
+    in property <int> current;
+    in property <bool> enabled: true;
+    callback changed(int);
+    height: 34px;
+    background: Theme.surface;
+    border-color: Theme.border;
+    border-width: 1px;
+    border-radius: 6px;
+    HorizontalLayout { padding: 3px; spacing: 2px;
+        for name[i] in root.labels: Rectangle {
+            horizontal-stretch: 1;
+            border-radius: 4px;
+            background: root.current == i ? Theme.active : hit.has-hover && root.enabled ? Theme.background : transparent;
+            Label { text: name; font-size: 13px; horizontal-alignment: center; color: root.current == i ? Theme.accent : Theme.muted; opacity: root.enabled ? 1.0 : 0.55; }
+            hit := TouchArea { enabled: root.enabled; clicked => { root.changed(i); } }
+        }
+    }
+}
+export struct DbInfo { ready: bool, size: string, updated: string }
+export struct FileRow { kind: string, path: string }
+export component MainWindow inherits Window {
+    title: "Plocate GUI — 0.3.0";
+    icon: @image-url("../assets/plocate-gui.png");
+    preferred-width: 1100px; preferred-height: 760px;
+    min-width: 850px; min-height: 600px;
+    background: Theme.background;
+    in-out property <string> query: "";
+    in-out property <int> scope: 0;
+    in-out property <int> mode: 0;
+    in-out property <int> kind: 0;
+    in-out property <int> limit: 0;
+    in-out property <bool> case-sensitive: false;
+    in-out property <bool> hidden: false;
+    in-out property <bool> cache: false;
+    in-out property <int> selected: -1;
+    in-out property <string> selected-path: "";
+    in property <[FileRow]> results;
+    in property <bool> busy: false;
+    in property <string> status: "Ready";
+    in property <DbInfo> home-info;
+    in property <DbInfo> system-info;
+    in property <int> language: 0;
+    pure function tr(en: string, nn: string, nb: string) -> string { return root.language == 1 ? nn : root.language == 2 ? nb : en; }
+    property <int> page: 0;
+    property <bool> options: false;
+    property <bool> confirm-system: false;
+    callback search();
+    callback file-action(string, int);
+    callback update-db(bool);
+    callback theme-changed(int);
+    VerticalLayout { spacing: 0;
+        Rectangle { height: 55px; background: Theme.sidebar;
+            HorizontalLayout { padding: 16px; spacing: 8px;
+                Image { source: @image-url("../assets/plocate-gui.png"); width: 24px; height: 24px; image-fit: contain; }
+                Label { text: "plocate-gui"; font-weight: 700; horizontal-stretch: 1; }
+                Muted { text: root.tr("File search utility", "Filsøkjeverktøy", "Filsøkeverktøy"); }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.border; }
+        HorizontalLayout { spacing: 0;
+            Rectangle { width: 210px; background: Theme.sidebar;
+                VerticalLayout { padding: 12px; spacing: 8px;
+                    Muted { text: root.tr("SEARCH", "SØK", "SØK"); height: 30px; }
+                    for name[i] in [root.tr("⌕  Search", "⌕  Søk", "⌕  Søk"), root.tr("▤  Databases", "▤  Databasar", "▤  Databaser"), root.tr("⚙  Settings", "⚙  Innstillingar", "⚙  Innstillinger"), root.tr("ⓘ  About", "ⓘ  Om", "ⓘ  Om")]: VerticalLayout { spacing: 8px;
+                        if i == 1: Muted { text: root.tr("ADMINISTRATION", "ADMINISTRASJON", "ADMINISTRASJON"); height: 32px; }
+                        Action { label: name; navigation: true; selected: root.page == i; clicked => { root.page = i; root.confirm-system = false; } }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                    Rectangle { height: 64px; horizontal-stretch: 1; Image { source: @image-url("../assets/plocate-gui.png"); width: 64px; height: 64px; x: (parent.width - self.width) / 2; image-fit: contain; } }
+                    Muted { text: "PLOCATE GUI"; horizontal-alignment: center; height: 28px; }
+                }
+            }
+            Rectangle { width: 1px; background: Theme.border; }
+            VerticalLayout { padding: 24px; spacing: 10px; horizontal-stretch: 1;
+                Label { text: [root.tr("Search", "Søk", "Søk"), root.tr("Databases", "Databasar", "Databaser"), root.tr("Settings", "Innstillingar", "Innstillinger"), root.tr("About", "Om", "Om")][root.page]; color: Theme.accent; font-size: 12px; height: 20px; }
+                Label { text: [root.tr("Find files and folders", "Finn filer og mapper", "Finn filer og mapper"), root.tr("Search databases", "Søkjedatabasar", "Søkedatabaser"), root.tr("Settings", "Innstillingar", "Innstillinger"), root.tr("About Plocate GUI", "Om Plocate GUI", "Om Plocate GUI")][root.page]; font-size: 30px; font-weight: 700; height: 40px; }
+                if root.page == 0: VerticalLayout { spacing: 8px;
+                    Muted { text: root.tr("Search your indexed files and folders.", "Søk i indekserte filer og mapper.", "Søk i indekserte filer og mapper."); height: 24px; }
+                    HorizontalLayout { spacing: 8px;
+                        LineEdit { text <=> root.query; placeholder-text: root.tr("Filename or path", "Filnamn eller filsti", "Filnavn eller filsti"); enabled: !root.busy; accepted => { if !root.busy && root.query != "" { root.search(); } } }
+                        Action { label: root.busy ? root.tr("Working…", "Arbeider …", "Arbeider …") : root.tr("Search", "Søk", "Søk"); width: 120px; primary: true; enabled: !root.busy && root.query != ""; clicked => { root.search(); } }
+                    }
+                    Rectangle { background: Theme.sidebar; border-radius: 6px;
+                        VerticalLayout { padding: 10px; spacing: 8px;
+                            HorizontalLayout { spacing: 12px;
+                                Muted { text: root.tr("Location", "Område", "Område"); width: 72px; }
+                                Segment { width: 330px; labels: [root.tr("Everywhere", "Overalt", "Overalt"), root.tr("Home folder", "Heimemappe", "Hjemmemappe"), root.tr("System", "System", "System")]; current: root.scope; enabled: !root.busy; changed(i) => { root.scope = i; } }
+                                Rectangle { horizontal-stretch: 1; }
+                            }
+                            HorizontalLayout { spacing: 12px;
+                                Muted { text: root.tr("Type", "Type", "Type"); width: 72px; }
+                                Segment { width: 240px; labels: [root.tr("All", "Alle", "Alle"), root.tr("Files", "Filer", "Filer"), root.tr("Folders", "Mapper", "Mapper")]; current: root.kind; enabled: !root.busy; changed(i) => { root.kind = i; } }
+                                Rectangle { horizontal-stretch: 1; }
+                                Action { width: 110px; label: root.options ? root.tr("Hide options", "Gøym val", "Skjul valg") : root.tr("Options", "Val", "Valg"); quiet: true; selected: root.options; clicked => { root.options = !root.options; } }
+                            }
+                        }
+                    }
+                    if root.options: VerticalLayout { spacing: 6px;
+                        HorizontalLayout { spacing: 8px;
+                            ComboBox { model: [root.tr("Filename only", "Berre filnamn", "Bare filnavn"), root.tr("Full path", "Full filsti", "Full filsti")]; current-index <=> root.mode; enabled: !root.busy; }
+                            ComboBox { model: [root.tr("500 results", "500 treff", "500 treff"), root.tr("100 results", "100 treff", "100 treff"), root.tr("1000 results", "1000 treff", "1000 treff"), root.tr("2000 results", "2000 treff", "2000 treff")]; current-index <=> root.limit; enabled: !root.busy; }
+                        }
+                        HorizontalLayout { spacing: 8px;
+                            CheckBox { text: root.tr("Case sensitive", "Skil store og små", "Skill store og små"); checked <=> root.case-sensitive; enabled: !root.busy; }
+                            CheckBox { text: root.tr("Hidden files", "Skjulte filer", "Skjulte filer"); checked <=> root.hidden; enabled: !root.busy; }
+                            CheckBox { text: root.tr("Include cache", "Ta med cache", "Ta med cache"); checked <=> root.cache; enabled: !root.busy; }
+                        }
+                    }
+                    Rectangle { height: 30px; background: Theme.sidebar;
+                        HorizontalLayout { padding-left: 10px; spacing: 12px; Muted { text: root.tr("Type", "Type", "Type"); width: 80px; } Muted { text: root.tr("Path", "Filsti", "Filsti"); horizontal-stretch: 1; } }
+                    }
+                    ScrollView { vertical-stretch: 1; min-height: 90px; content-width: self.width;
+                        VerticalLayout { spacing: 1px; alignment: start;
+                            for item[i] in root.results: Rectangle { height: 32px; background: root.selected == i || hit.has-hover ? Theme.active : Theme.surface;
+                                HorizontalLayout { padding-left: 10px; padding-right: 8px; spacing: 12px;
+                                    Label { text: item.kind; width: 80px; color: Theme.accent; }
+                                    Label { text: item.path; overflow: elide; horizontal-stretch: 1; }
+                                }
+                                hit := TouchArea { enabled: !root.busy; clicked => { root.selected = i; root.selected-path = item.path; } double-clicked => { root.file-action("open", i); } }
+                            }
+                        }
+                    }
+                    Label { text: root.selected < 0 ? root.tr("Select a result to open or copy its path.", "Vel eit treff for å opna eller kopiera filstien.", "Velg et treff for å åpne eller kopiere filstien.") : root.selected-path; overflow: elide; height: 28px; }
+                    HorizontalLayout { spacing: 8px;
+                        Rectangle { horizontal-stretch: 1; }
+                        Action { width: 100px; quiet: true; label: root.tr("Copy path", "Kopier filsti", "Kopier filsti"); enabled: root.selected >= 0 && !root.busy; clicked => { root.file-action("copy", root.selected); } }
+                        Action { width: 140px; label: root.tr("Open location", "Opna plassering", "Åpne plassering"); enabled: root.selected >= 0 && !root.busy; clicked => { root.file-action("location", root.selected); } }
+                        Action { width: 100px; label: root.tr("Open", "Opna", "Åpne"); primary: true; enabled: root.selected >= 0 && !root.busy; clicked => { root.file-action("open", root.selected); } }
+                    }
+                }
+                if root.page == 1: VerticalLayout { spacing: 12px; alignment: start;
+                    for heading[i] in [root.tr("Home database", "Heimedatabase", "Hjemmedatabase"), root.tr("System database", "Systemdatabase", "Systemdatabase")]: card := Rectangle {
+                        background: Theme.surface; border-radius: 8px; border-width: 1px; border-color: Theme.border; height: 146px;
+                        property <DbInfo> db: i == 0 ? root.home-info : root.system-info;
+                        VerticalLayout { padding: 14px; spacing: 8px;
+                            HorizontalLayout { spacing: 8px;
+                                Label { text: heading; font-weight: 700; horizontal-stretch: 1; }
+                                Label { text: card.db.ready ? root.tr("Ready", "Klar", "Klar") : root.tr("Not available", "Ikkje tilgjengeleg", "Ikke tilgjengelig"); color: card.db.ready ? Theme.success : Theme.muted; }
+                            }
+                            HorizontalLayout { spacing: 16px;
+                                VerticalLayout { spacing: 4px; Muted { text: root.tr("Size", "Storleik", "Størrelse"); } Label { text: card.db.size; } }
+                                VerticalLayout { spacing: 4px; Muted { text: root.tr("Last updated", "Sist oppdatert", "Sist oppdatert"); } Label { text: card.db.updated; } }
+                                Rectangle { horizontal-stretch: 1; }
+                            }
+                            HorizontalLayout { Rectangle { horizontal-stretch: 1; } Action { label: i == 0 ? root.tr("Update home database", "Oppdater heimedatabase", "Oppdater hjemmedatabase") : root.tr("Update system database", "Oppdater systemdatabase", "Oppdater systemdatabase"); width: 220px; enabled: !root.busy; clicked => { if i == 0 { root.update-db(false); } else { root.confirm-system = true; } } } }
+                        }
+                    }
+                    if root.confirm-system: VerticalLayout { spacing: 8px;
+                        Muted { text: root.tr("Administrator authentication is required.", "Administratorgodkjenning er nødvendig.", "Administratorgodkjenning er nødvendig."); height: 26px; }
+                        HorizontalLayout { spacing: 8px; Action { label: root.tr("Cancel", "Avbryt", "Avbryt"); clicked => { root.confirm-system = false; } } Action { label: root.tr("Continue", "Hald fram", "Fortsett"); selected: true; clicked => { root.confirm-system = false; root.update-db(true); } } Rectangle { horizontal-stretch: 1; } }
+                    }
+                    Rectangle { vertical-stretch: 1; }
+                }
+                if root.page == 2: VerticalLayout { spacing: 8px; alignment: start;
+                    Label { text: root.tr("Colour theme", "Fargetema", "Fargetema"); height: 30px; }
+                    for name[i] in ["SUSE Green", "Plasma Purple", "Light", "Midnight Black"]: Action { label: name; selected: Theme.index == i; clicked => { Theme.index = i; root.theme-changed(i); } }
+                    Rectangle { vertical-stretch: 1; }
+                }
+                if root.page == 3: VerticalLayout { spacing: 8px; alignment: start;
+                    HorizontalLayout { spacing: 16px; Image { source: @image-url("../assets/plocate-gui.png"); width: 88px; height: 88px; image-fit: contain; } VerticalLayout { spacing: 4px; Label { text: "Plocate GUI 0.3.0"; font-size: 20px; font-weight: 700; } Muted { text: "Bjarte Kaldestad"; } Muted { text: "GPL-3.0-or-later"; } } }
+                    Muted { text: root.tr("A graphical frontend for plocate.\nDesigned for openSUSE and KDE Plasma.", "Eit grafisk grensesnitt for plocate.\nLaga for openSUSE og KDE Plasma.", "Et grafisk grensesnitt for plocate.\nLaget for openSUSE og KDE Plasma."); height: 90px; }
+                    Rectangle { vertical-stretch: 1; }
+                }
+            }
+        }
+        Rectangle { height: 3px; background: Theme.border; clip: true;
+            if root.busy: Rectangle { width: parent.width / 4; height: 3px; background: Theme.accent; x: (parent.width - self.width) * (1 - abs(2 * (mod(animation-tick(), 2s) / 2s) - 1)); }
+        }
+        Rectangle { height: 34px; background: Theme.sidebar;
+            HorizontalLayout { padding-left: 16px; padding-right: 16px; spacing: 12px;
+                Muted { text: "● " + root.status; color: Theme.accent; horizontal-stretch: 1; overflow: elide; }
+                Muted { text: "0.3.0"; }
+            }
+        }
+    }
+}

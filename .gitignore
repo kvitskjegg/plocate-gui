@@ -1,0 +1,8 @@
+/target/
+/vendor/
+/.cargo/
+/.osc/
+*.bak
+*.rpm
+*.tar.gz
+*.tar.xz
