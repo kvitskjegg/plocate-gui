@@ -50,7 +50,7 @@ component Segment inherits Rectangle {
 export struct DbInfo { ready: bool, size: string, updated: string }
 export struct FileRow { kind: string, path: string }
 export component MainWindow inherits Window {
-    title: "Plocate GUI — 0.3.0";
+    title: "Plocate GUI — 0.3.1";
     icon: @image-url("../assets/plocate-gui.png");
     preferred-width: 1100px; preferred-height: 760px;
     min-width: 850px; min-height: 600px;
@@ -188,7 +188,7 @@ export component MainWindow inherits Window {
                     Rectangle { vertical-stretch: 1; }
                 }
                 if root.page == 3: VerticalLayout { spacing: 8px; alignment: start;
-                    HorizontalLayout { spacing: 16px; Image { source: @image-url("../assets/plocate-gui.png"); width: 88px; height: 88px; image-fit: contain; } VerticalLayout { spacing: 4px; Label { text: "Plocate GUI 0.3.0"; font-size: 20px; font-weight: 700; } Muted { text: "Bjarte Kaldestad"; } Muted { text: "GPL-3.0-or-later"; } } }
+                    HorizontalLayout { spacing: 16px; Image { source: @image-url("../assets/plocate-gui.png"); width: 88px; height: 88px; image-fit: contain; } VerticalLayout { spacing: 4px; Label { text: "Plocate GUI 0.3.1"; font-size: 20px; font-weight: 700; } Muted { text: "Bjarte Kaldestad"; } Muted { text: "GPL-3.0-or-later"; } } }
                     Muted { text: root.tr("A graphical frontend for plocate.\nDesigned for openSUSE and KDE Plasma.", "Eit grafisk grensesnitt for plocate.\nLaga for openSUSE og KDE Plasma.", "Et grafisk grensesnitt for plocate.\nLaget for openSUSE og KDE Plasma."); height: 90px; }
                     Rectangle { vertical-stretch: 1; }
                 }
@@ -200,7 +200,7 @@ export component MainWindow inherits Window {
         Rectangle { height: 34px; background: Theme.sidebar;
             HorizontalLayout { padding-left: 16px; padding-right: 16px; spacing: 12px;
                 Muted { text: "● " + root.status; color: Theme.accent; horizontal-stretch: 1; overflow: elide; }
-                Muted { text: "0.3.0"; }
+                Muted { text: "0.3.1"; }
             }
         }
     }

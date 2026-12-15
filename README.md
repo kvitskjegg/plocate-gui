@@ -12,7 +12,7 @@ cat > README.md <<'EOF'
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-blue">
+  <img src="https://img.shields.io/badge/version-0.3.1-blue">
   <img src="https://img.shields.io/badge/openSUSE-supported-73ba25">
   <img src="https://img.shields.io/badge/Rust-Slint-orange">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue">

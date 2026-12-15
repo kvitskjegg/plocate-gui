@@ -1,0 +1,27 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>plocate-gui.desktop</id>
+  <name>Plocate GUI</name>
+  <summary>Find your files. Fast and simple.</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer_name>Bjarte Kaldestad</developer_name>
+  <description>
+    <p>A lightweight graphical file search frontend for
+    plocate, built with Rust and Slint.</p>
+    <p>Search personal and system databases, manage search
+    indexes and open files directly from search results.</p>
+  </description>
+  <launchable type="desktop-id">plocate-gui.desktop</launchable>
+  <url type="homepage">https://linuxdesktoptools.rf.gd</url>
+  <url type="bugtracker">https://github.com/kvitskjegg/plocate-gui/issues</url>
+  <releases>
+    <release version="0.3.1" date="2026-12-15" type="stable">
+      <description>
+        <p>Added Ubuntu support and improved system database detection.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

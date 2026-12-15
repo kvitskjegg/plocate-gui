@@ -363,7 +363,7 @@ fn lock_exclusive(file: &File) -> bool {
 
 /// Status block for one database: state, size and modification time.
 fn database_info(path: &Path) -> DbInfo {
-    let meta = if is_readable(path) { fs::symlink_metadata(path).ok() } else { None };
+    let meta = fs::metadata(path).ok().filter(|m| m.is_file());
     match meta {
         Some(m) => DbInfo { ready: true, size: human_size(m.blocks() * 512).into(), updated: local_time_string(m.mtime()).into() },
         None => DbInfo { ready: false, size: "—".into(), updated: "—".into() },
@@ -411,8 +411,8 @@ fn search_backend(s: &Settings) -> Result<(Vec<Row>, usize), String> {
     if s.last_scope != 2 && (!is_readable(&c.home_db) || older_than_minutes(&c.home_db, 1440)) { refresh_home()?; }
     let dbpath = match s.last_scope {
         1 => c.home_db.clone().into_os_string(),
-        2 => { if !is_readable(Path::new(SYSTEM_DB)) { return Err("System database unavailable".into()); } OsString::from(SYSTEM_DB) },
-        _ => { if is_readable(Path::new(SYSTEM_DB)) { let mut both = OsString::from(SYSTEM_DB); both.push(":"); both.push(&c.home_db); both } else { c.home_db.clone().into_os_string() } }
+        2 => { if !Path::new(SYSTEM_DB).is_file() { return Err("System database unavailable".into()); } OsString::from(SYSTEM_DB) },
+        _ => { if Path::new(SYSTEM_DB).is_file() { let mut both = OsString::from(SYSTEM_DB); both.push(":"); both.push(&c.home_db); both } else { c.home_db.clone().into_os_string() } }
     };
     let max_results = [500,100,1000,2000][s.last_limit];
     let mut args: Vec<OsString> = vec![OsString::from("-d"), dbpath, OsString::from("-0")];
@@ -611,7 +611,7 @@ fn main() {
     ui.on_update_db(move |system| {
         let Some(u) = weak.upgrade() else { return; }; if u.get_busy() { return; } u.set_busy(true); u.set_status(trn("Updating database…", "Oppdaterer database …", "Oppdaterer database …").into()); let w = u.as_weak();
         std::thread::spawn(move || {
-            let result = if system { if Command::new("pkexec").args(["/usr/bin/systemctl", "start", "plocate-updatedb.service"]).status().map(|s| s.success()).unwrap_or(false) && is_readable(Path::new(SYSTEM_DB)) { Ok(()) } else { Err("System database update failed or cancelled".into()) } } else { refresh_home() };
+            let result = if system { if Command::new("pkexec").args(["/usr/bin/systemctl", "start", "plocate-updatedb.service"]).status().map(|s| s.success()).unwrap_or(false) && Path::new(SYSTEM_DB).is_file() { Ok(()) } else { Err("System database update failed or cancelled".into()) } } else { refresh_home() };
             let _ = w.upgrade_in_event_loop(move |u| { u.set_busy(false); db_status(&u); u.set_status(match result { Ok(()) => trn("Database updated", "Databasen er oppdatert", "Databasen er oppdatert").into(), Err(e) => e.into() }); });
         });
     });
