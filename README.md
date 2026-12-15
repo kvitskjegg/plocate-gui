@@ -1,5 +1,3 @@
-cat > README.md <<'EOF'
-# Plocate GUI
 
 <p align="center">
   <img src="assets/plocate-gui.png" width="96" alt="Plocate GUI">
@@ -14,6 +12,7 @@ cat > README.md <<'EOF'
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.3.1-blue">
   <img src="https://img.shields.io/badge/openSUSE-supported-73ba25">
+  <img src="https://img.shields.io/badge/Ubuntu-supported-E95420">
   <img src="https://img.shields.io/badge/Rust-Slint-orange">
   <img src="https://img.shields.io/badge/license-GPL--3.0-blue">
 </p>
@@ -21,9 +20,14 @@ cat > README.md <<'EOF'
 A lightweight graphical file search frontend for plocate,
 written in Rust using the Slint graphical toolkit.
 
+Designed to provide fast, simple and intuitive file searching
+across Linux desktop environments.
+
+Part of the **Linux Desktop Tools** project.
+
 ## Download & Installation
 
-### openSUSE (recommended)
+### openSUSE
 
 [![Download for openSUSE](https://img.shields.io/badge/Download_for-openSUSE-73ba25?style=for-the-badge&logo=opensuse&logoColor=white)](https://software.opensuse.org/download.html?project=home%3Abjarte_k&package=plocate-gui)
 
@@ -35,42 +39,45 @@ Available for:
 
 Select your distribution and follow the installation instructions.
 
-### Other Linux distributions
+### Ubuntu
 
-[![Download source code](https://img.shields.io/badge/Download-Source_code-555555?style=for-the-badge&logo=github)](https://github.com/kvitskjegg/plocale-gui/releases)
+[![Download for Ubuntu](https://img.shields.io/badge/Download_for-Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)](https://github.com/kvitskjegg/plocate-gui/releases/download/v0.3.1/plocate-gui_0.3.1_amd64.deb)
 
-Select the latest release and download the source code
-in ZIP or tar.gz format.
+Built and tested on Ubuntu 26.04.1 LTS (64-bit).
 
-Extract the archive, open a terminal in the extracted
-directory and run:
+Download the DEB package and install it using:
 
 ```bash
-cargo build --release
-./target/release/plocate-gui
+sudo apt install ./plocate-gui_0.3.1_amd64.deb
 ```
 
-Rust, Cargo, plocate and the required system libraries
-must be installed.
+- Native DEB package.
+- Automatic dependency handling through APT.
+- Desktop menu integration.
+- No Rust or Cargo installation required.
 
-A lightweight graphical file search frontend for plocate,
-written in Rust using the Slint graphical toolkit.
+Other Debian-based distributions have not yet been tested.
 
-Designed for openSUSE and KDE Plasma.
+### Other Linux distributions
+
+[![Download source code](https://img.shields.io/badge/Download-Source_code-555555?style=for-the-badge&logo=github)](https://github.com/kvitskjegg/plocate-gui/releases)
+
+Plocate GUI can also be built from source on other Linux
+distributions with the required dependencies.
 
 ## Features
 
-- Fast indexed file and directory searches
-- Personal and system search databases
-- Database management
-- Ranked search results
-- Advanced search filters
-- Saved search preferences
-- Open files and folders directly
-- Open file locations in the file manager
-- Copy file paths to the clipboard
-- Background searching and indexing
-- English, Norwegian Nynorsk and Norwegian Bokmal
+- Fast indexed file and directory searches.
+- Personal and system search databases.
+- Database creation and management.
+- Ranked search results.
+- Advanced search filters.
+- Saved search preferences.
+- Open files and folders directly.
+- Open file locations in the file manager.
+- Copy file paths to the clipboard.
+- Background searching and indexing.
+- English, Norwegian Nynorsk and Norwegian Bokmål.
 
 ## Colour themes
 
@@ -79,13 +86,41 @@ Designed for openSUSE and KDE Plasma.
 - Light
 - Midnight Black
 
+## What's new in version 0.3.1
+
+- Added native Ubuntu support.
+- Improved system database detection.
+- Fixed database status reporting on systems with
+  restricted database permissions.
+- Preserved the original plocate security model.
+- Added native DEB packaging.
+
 ## Building from source
 
-    cargo build --release
+Install Rust, Cargo, plocate and the required system libraries.
 
-## Running
+```bash
+git clone https://github.com/kvitskjegg/plocate-gui.git
+cd plocate-gui
+cargo build --release
+```
 
-    ./target/release/plocate-gui
+Run the application:
+
+```bash
+./target/release/plocate-gui
+```
+
+## Building a DEB package
+
+On Ubuntu, install the required build and packaging tools,
+then run:
+
+```bash
+./prepare-deb.sh
+```
+
+The generated package will be available in the `dist` directory.
 
 ## Runtime dependencies
 
@@ -96,15 +131,17 @@ Designed for openSUSE and KDE Plasma.
 - pkexec
 - wl-clipboard (recommended)
 
-## openSUSE packages
+## Links
 
-https://build.opensuse.org/package/show/home:bjarte_k/plocate-gui
+- [Linux Desktop Tools](https://linuxdesktoptools.rf.gd)
+- [GitHub Releases](https://github.com/kvitskjegg/plocate-gui/releases)
+- [openSUSE Build Service](https://build.opensuse.org/package/show/home:bjarte_k/plocate-gui)
+- [Report an issue](https://github.com/kvitskjegg/plocate-gui/issues)
 
 ## Author
 
-Bjarte Kaldestad
+Developed by Bjarte Kaldestad.
 
 ## License
 
 GPL-3.0-or-later
-EOF
